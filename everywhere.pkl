@@ -1,0 +1,198 @@
+/// The settings every Mac gets, as a [rig](https://github.com/barm/rig) composite. The parts it switches on that rig
+/// doesn't have itself come from nix-public, cloned next to this folder.
+///
+/// A machine config adds it to its resources and changes or drops parts per machine:
+///
+/// ```
+/// amends "modulepath:/rig/Machine.pkl"
+/// import "path/to/nix-prefs/everywhere.pkl"
+///
+/// resources {
+///   new everywhere.Everywhere {
+///     trackpad { speed = 2 }  // change one value
+///     mouse = null            // leave this part unmanaged
+///     rectangle { shortcuts { ["maximize"] = new { key = "m"; modifiers { "control"; "command" } } } }
+///   }
+/// }
+/// ```
+module everywhere
+
+import "modulepath:/rig/Resource.pkl"
+import "modulepath:/rig/apps/rectangle.pkl"
+import "modulepath:/rig/macos/dock.pkl"
+import "modulepath:/rig/macos/finder.pkl"
+import "modulepath:/rig/macos/input.pkl"
+import "modulepath:/rig/macos/keyboard.pkl"
+import "modulepath:/rig/macos/screenshots.pkl"
+import "../nix-public/rig/antigravity.pkl"
+import "../nix-public/rig/menuBarHostname.pkl"
+import "../nix-public/rig/shell.pkl"
+import "../nix-public/rig/unnaturalScrollWheels.pkl"
+
+class Everywhere extends Resource.Composite {
+  /// Caps Lock is Control.
+  keyboardRemap: keyboard.Remap? = new { keys { ["caps_lock"] = "left_control" } }
+
+  keyRepeat: keyboard.Repeat? = new { interval = 2; initialDelay = 15 }
+
+  trackpad: input.Trackpad? = new { speed = 3; tapToClick = true; naturalScrolling = true }
+
+  mouse: input.Mouse? = new { speed = 1.5 }
+
+  finder: finder.Finder? = new { showAllExtensions = true; showPathBar = true }
+
+  /// Screenshots go to ~/Screenshots, which is created if missing.
+  screenshots: screenshots.Screenshots? = new { location = "~/Screenshots" }
+
+  /// Bottom, hidden, no recent apps, and the screenshots folder next to Downloads.
+  dock: dock.Dock? = new {
+    position = "bottom"
+    autohide = true
+    tileSize = 40
+    showRecents = false
+    folders { new Resource.DockFolder { path = "~/Screenshots"; showAs = "grid" } }
+  }
+
+  /// Rectangle with my shortcuts. Every default shortcut I don't use is cleared, so only these do anything.
+  rectangle: rectangle.Rectangle? = new {
+    launchOnLogin = true
+    automaticUpdates = true
+    allowAnyShortcut = true
+    rectangleDefaults = true
+    subsequentExecutionMode = 1
+    shortcuts {
+      ["leftHalf"] { key = "1"; modifiers { "control"; "command" } }
+      ["rightHalf"] { key = "2"; modifiers { "control"; "command" } }
+      ["firstThird"] { key = "3"; modifiers { "control"; "command" } }
+      ["centerThird"] { key = "4"; modifiers { "control"; "command" } }
+      ["lastThird"] { key = "5"; modifiers { "control"; "command" } }
+      ["centerThreeFourths"] { key = "6"; modifiers { "control"; "command" } }
+      ["maximize"] { key = "0"; modifiers { "control"; "command" } }
+      ["toggleTodo"] { key = "b"; modifiers { "control"; "option" } }
+      ["reflowTodo"] { key = "n"; modifiers { "control"; "option" } }
+      for (action in unusedRectangleDefaults) {
+        [action] = null
+      }
+    }
+  }
+
+  /// zsh with the starship prompt, and plugins from the Nix `tools` package (flake.nix).
+  shell: shell.Shell? = new {
+    // The oh-my-zsh git shortcuts.
+    aliases {
+      ["gst"] = "git status"
+      ["gss"] = "git status -s"
+      ["ga"] = "git add"
+      ["gaa"] = "git add --all"
+      ["gc"] = "git commit -v"
+      ["gcm"] = "git commit -m"
+      ["gca"] = "git commit -v -a"
+      ["gco"] = "git checkout"
+      ["gcb"] = "git checkout -b"
+      ["gb"] = "git branch"
+      ["gd"] = "git diff"
+      ["gds"] = "git diff --staged"
+      ["gl"] = "git pull"
+      ["gp"] = "git push"
+      ["gpf"] = "git push --force-with-lease"
+      ["gf"] = "git fetch"
+      ["gm"] = "git merge"
+      ["grb"] = "git rebase"
+      ["glog"] = "git log --oneline --decorate --graph"
+      ["glg"] = "git log --stat"
+      ["gsta"] = "git stash push"
+      ["gstp"] = "git stash pop"
+      ["grh"] = "git reset"
+      ["grhh"] = "git reset --hard"
+    }
+
+    // The prompt: user@host always, the directory, git branch and status, and how long slow commands took.
+    starship = #"""
+      add_newline = false
+      format = "$username$hostname$directory$git_branch$git_status$cmd_duration$character"
+
+      [username]
+      show_always = true
+      format = "[$user]($style)@"
+      style_user = "bold blue"
+
+      [hostname]
+      ssh_only = false
+      format = "[$hostname]($style) "
+      style = "bold green"
+
+      [directory]
+      truncation_length = 4
+      truncate_to_repo = false
+
+      [git_branch]
+      format = "[$branch]($style) "
+
+      [git_status]
+      format = "([$all_status$ahead_behind]($style) )"
+
+      [cmd_duration]
+      min_time = 2000
+      format = "took [$duration]($style) "
+
+      [character]
+      success_symbol = "[%](bold green)"
+      error_symbol = "[%](bold red)"
+
+      """#
+  }
+
+  /// This Mac's name in the menu bar, through SwiftBar.
+  menuBarHostname: menuBarHostname.MenuBarHostname? = new {}
+
+  /// Reverse scrolling for mouse wheels only, so the trackpad keeps natural scrolling.
+  unnaturalScrollWheels: unnaturalScrollWheels.UnnaturalScrollWheels? = new {}
+
+  /// The Antigravity CLI (`agy`).
+  antigravity: antigravity.Antigravity? = new {}
+
+  /// Dark mode, or `"auto"`: macOS switches between Light and Dark by time of day.
+  appearance: ("dark"|"auto")? = "dark"
+
+  /// Settings without a rig module.
+  misc: Listing<Resource.Resource> = new {
+    // No icons on the desktop.
+    (pref("com.apple.finder", "CreateDesktop", false)) { effects { "restart:Finder" } }
+    // Force Click off, and no data detectors on a hard press.
+    pref("com.apple.AppleMultitouchTrackpad", "ForceSuppressed", true)
+    pref("com.apple.AppleMultitouchTrackpad", "ActuateDetents", 0)
+    pref("com.apple.Safari.SandboxBroker", "ShowDevelopMenu", true)
+  }
+
+  children = new Listing {
+    when (keyboardRemap != null) { keyboardRemap }
+    when (keyRepeat != null) { keyRepeat }
+    when (trackpad != null) { trackpad }
+    when (mouse != null) { mouse }
+    when (finder != null) { finder }
+    when (screenshots != null) { screenshots }
+    when (dock != null) { dock }
+    when (rectangle != null) { rectangle }
+    when (shell != null) { shell }
+    when (menuBarHostname != null) { menuBarHostname }
+    when (unnaturalScrollWheels != null) { unnaturalScrollWheels }
+    when (antigravity != null) { antigravity }
+    when (appearance == "dark") { pref("NSGlobalDomain", "AppleInterfaceStyle", "Dark") }
+    when (appearance == "auto") { pref("NSGlobalDomain", "AppleInterfaceStyleSwitchesAutomatically", true) }
+    ...misc
+  }
+}
+
+/// Rectangle's default shortcuts (its own set, not Spectacle's) that the shortcuts above don't use. centerHalf is
+/// here because ⌃⌘6 is centerThreeFourths.
+const local unusedRectangleDefaults: List<String> = List(
+  "centerHalf", "topHalf", "bottomHalf", "topLeft", "topRight", "bottomLeft", "bottomRight",
+  "maximizeHeight", "previousDisplay", "nextDisplay", "larger", "smaller", "center", "restore",
+  "firstTwoThirds", "lastTwoThirds", "centerTwoThirds"
+)
+
+const local function pref(d: String, k: String, v: Any): Resource.Defaults = new {
+  domain = d
+  key = k
+  value = v
+}
