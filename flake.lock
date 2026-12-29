@@ -7,14 +7,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1798528919,
-        "narHash": "sha256-KPWRJg3+Qqk5grNv8rtqnz2uUWSzHzhqmIlN3tD1Jo0=",
+        "lastModified": 1798533685,
+        "narHash": "sha256-1GsLk2qWoyEYLAHTCrfBQyF71RRiM5rrqQZXaBcGPbs=",
         "type": "tarball",
-        "url": "https://github.com/barm/nix-public/archive/583e4b2548a975c7f0c2a72b4a87fad0c19af772857343df016625b10db3a0fd.tar.gz"
+        "url": "https://github.com/barm/nix-public/archive/228fbeb4d770b7160eb4cd8f42e55346f80e914fb99ee88f309b9f523a884179.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/barm/nix-public/archive/583e4b2548a975c7f0c2a72b4a87fad0c19af772857343df016625b10db3a0fd.tar.gz"
+        "url": "https://github.com/barm/nix-public/archive/228fbeb4d770b7160eb4cd8f42e55346f80e914fb99ee88f309b9f523a884179.tar.gz"
       }
     },
     "nixpkgs": {
