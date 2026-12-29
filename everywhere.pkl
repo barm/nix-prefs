@@ -21,6 +21,7 @@ import "modulepath:/rig/Resource.pkl"
 import "modulepath:/rig/apps/antigravity.pkl"
 import "modulepath:/rig/apps/rectangle.pkl"
 import "modulepath:/rig/apps/unnaturalScrollWheels.pkl"
+import "modulepath:/rig/apps/vicinae.pkl"
 import "modulepath:/rig/macos/dock.pkl"
 import "modulepath:/rig/macos/finder.pkl"
 import "modulepath:/rig/macos/input.pkl"
@@ -148,6 +149,13 @@ class Everywhere extends Resource.Composite {
   /// Reverse scrolling for mouse wheels only, so the trackpad keeps natural scrolling.
   unnaturalScrollWheels: unnaturalScrollWheels.UnnaturalScrollWheels? = new {}
 
+  /// Vicinae, the launcher and clipboard history, on Cmd-Space instead of Spotlight.
+  vicinae: vicinae.Vicinae? = new { replaceSpotlight = true }
+
+  /// Vicinae's settings, shared through this repo's clone: the app saves into it, so a change made on one Mac shows up in
+  /// git here. Null leaves them to each Mac.
+  vicinaeSettings: String? = "~/Developer/barm/nix-prefs/vicinae/settings.json"
+
   /// The Antigravity CLI (`agy`).
   antigravity: antigravity.Antigravity? = new {}
 
@@ -164,6 +172,8 @@ class Everywhere extends Resource.Composite {
     pref("com.apple.Safari.SandboxBroker", "ShowDevelopMenu", true)
   }
 
+  local settingsFile = vicinaeSettings
+
   children = new Listing {
     when (keyboardRemap != null) { keyboardRemap }
     when (keyRepeat != null) { keyRepeat }
@@ -176,6 +186,10 @@ class Everywhere extends Resource.Composite {
     when (shell != null) { shell }
     when (menuBarHostname != null) { menuBarHostname }
     when (unnaturalScrollWheels != null) { unnaturalScrollWheels }
+    when (vicinae != null) { vicinae }
+    when (vicinae != null && settingsFile != null) {
+      new Resource.Symlink { path = "~/.config/vicinae/settings.json"; target = settingsFile }
+    }
     when (antigravity != null) { antigravity }
     when (appearance == "dark") { pref("NSGlobalDomain", "AppleInterfaceStyle", "Dark") }
     when (appearance == "auto") { pref("NSGlobalDomain", "AppleInterfaceStyleSwitchesAutomatically", true) }

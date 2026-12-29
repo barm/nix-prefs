@@ -1,7 +1,7 @@
 # nix-prefs
 
 My preferences for every Mac I use: the settings in [`everywhere.pkl`](everywhere.pkl) (Dock, keys, trackpad,
-Rectangle shortcuts, zsh, ...) and the command-line tools in [`flake.nix`](flake.nix). They are applied with
+Rectangle shortcuts, Vicinae, zsh, ...) and the command-line tools in [`flake.nix`](flake.nix). They are applied with
 [rig](https://github.com/barm/rig), which also has the modules they use.
 
 This repo is public: nothing about a particular machine, network, account or employer goes here. That stays in each
@@ -45,6 +45,20 @@ nix profile upgrade tools
 rig plan
 rig apply
 ```
+
+## Vicinae
+
+Vicinae (search and clipboard history) is on every Mac: ⌘Space opens it instead of Spotlight, ⌘⇧V opens its clipboard
+history. Its settings file writes ⌘ as `control`.
+
+- **First run on a Mac:** `rig apply`, then open Vicinae once or log out and in. To let it paste into apps, turn it on in
+  System Settings → Privacy & Security → Accessibility. It doesn't need Full Disk Access.
+- **If Vicinae was there before rig:** rig won't replace a real settings file. Move `~/.config/vicinae/settings.json`
+  away, then `rig apply`.
+- **Changing settings:** change them in the app. It saves into [`vicinae/settings.json`](vicinae/settings.json) in this
+  clone, so commit and push the diff, then pull on the other Macs. **This repo is public:** read the diff first, and
+  never commit a token, a private address or a work name that an extension's settings put there.
+- **Not shared:** clipboard history, snippets, quick links and macOS permissions stay on each Mac.
 
 ## Moving from nix-public's old profile
 
