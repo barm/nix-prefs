@@ -6,7 +6,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
-    nix-public.url = "tarball+https://github.com/barm/nix-public/archive/583e4b2548a975c7f0c2a72b4a87fad0c19af772857343df016625b10db3a0fd.tar.gz";
+    nix-public.url = "tarball+https://github.com/barm/nix-public/archive/228fbeb4d770b7160eb4cd8f42e55346f80e914fb99ee88f309b9f523a884179.tar.gz";
     nix-public.inputs.nixpkgs.follows = "nixpkgs";
   };
 

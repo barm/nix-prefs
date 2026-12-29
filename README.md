@@ -58,6 +58,8 @@ history. Its settings file writes ⌘ as `control`.
 - **Changing settings:** change them in the app. It saves into [`vicinae/settings.json`](vicinae/settings.json) in this
   clone, so commit and push the diff, then pull on the other Macs. **This repo is public:** read the diff first, and
   never commit a token, a private address or a work name that an extension's settings put there.
+- **Updating it everywhere:** set `version` and `sha256` (of the release's `Vicinae.dmg`) in `everywhere.pkl`. `rig apply`
+  then updates any older copy, closing and reopening Vicinae. A Mac where it already updated itself further is left alone.
 - **Not shared:** clipboard history, snippets, quick links and macOS permissions stay on each Mac.
 
 ## Moving from nix-public's old profile

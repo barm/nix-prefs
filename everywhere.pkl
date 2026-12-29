@@ -150,7 +150,12 @@ class Everywhere extends Resource.Composite {
   unnaturalScrollWheels: unnaturalScrollWheels.UnnaturalScrollWheels? = new {}
 
   /// Vicinae, the launcher and clipboard history, on Cmd-Space instead of Spotlight.
-  vicinae: vicinae.Vicinae? = new { replaceSpotlight = true }
+  /// It updates itself; `rig apply` also updates a copy older than this version.
+  vicinae: vicinae.Vicinae? = new {
+    replaceSpotlight = true
+    version = "0.31.3"
+    sha256 = "ad9f28b6be008ad76437ee7f0cbfc4969631e19825fa60a1df519028ec321a68"
+  }
 
   /// Vicinae's settings, shared through this repo's clone: the app saves into it, so a change made on one Mac shows up in
   /// git here. Null leaves them to each Mac.
