@@ -1,5 +1,5 @@
-/// The settings every Mac gets, as a [rig](https://github.com/barm/rig) composite. The parts it switches on that rig
-/// doesn't have itself come from nix-public, cloned next to this folder.
+/// The settings every Mac gets, as a [rig](https://github.com/barm/rig) composite. All its
+/// modules come with rig.
 ///
 /// A machine config adds it to its resources and changes or drops parts per machine:
 ///
@@ -18,16 +18,16 @@
 module everywhere
 
 import "modulepath:/rig/Resource.pkl"
+import "modulepath:/rig/apps/antigravity.pkl"
 import "modulepath:/rig/apps/rectangle.pkl"
+import "modulepath:/rig/apps/unnaturalScrollWheels.pkl"
 import "modulepath:/rig/macos/dock.pkl"
 import "modulepath:/rig/macos/finder.pkl"
 import "modulepath:/rig/macos/input.pkl"
 import "modulepath:/rig/macos/keyboard.pkl"
+import "modulepath:/rig/macos/menuBarHostname.pkl"
 import "modulepath:/rig/macos/screenshots.pkl"
-import "../nix-public/rig/antigravity.pkl"
-import "../nix-public/rig/menuBarHostname.pkl"
-import "../nix-public/rig/shell.pkl"
-import "../nix-public/rig/unnaturalScrollWheels.pkl"
+import "modulepath:/rig/shell.pkl"
 
 class Everywhere extends Resource.Composite {
   /// Caps Lock is Control.
